@@ -26,10 +26,28 @@ if [[ "${EUID}" -ne 0 ]]; then
 	exit 1
 fi
 
+log "软件源"
+CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
+APT_MIRROR="${APT_MIRROR:-https://mirrors.tuna.tsinghua.edu.cn/debian}"
+APT_SECURITY_MIRROR="${APT_SECURITY_MIRROR:-https://mirrors.tuna.tsinghua.edu.cn/debian-security}"
+
+# 用 DVD 装出来的机器，sources.list 里常常只有一条 cdrom:// 源——光盘早就不在
+# 了，而 apt update 会因为这一条整个失败，后面每一步都跟着挂。这里直接写成
+# 网络镜像。服务器在境外就把这两个变量换成官方地址。
+cat >/etc/apt/sources.list <<EOF
+deb ${APT_MIRROR} ${CODENAME} main contrib non-free non-free-firmware
+deb ${APT_MIRROR} ${CODENAME}-updates main contrib non-free non-free-firmware
+deb ${APT_SECURITY_MIRROR} ${CODENAME}-security main contrib non-free non-free-firmware
+EOF
+
+# 光盘源也可能被塞在 sources.list.d 里
+grep -rl '^deb cdrom:' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r rm -f
+
+apt-get update
+
 log "系统基础"
 timedatectl set-timezone Asia/Shanghai
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
 apt-get -y full-upgrade
 apt-get install -y --no-install-recommends ca-certificates curl gnupg rsync unattended-upgrades
 
