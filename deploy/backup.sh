@@ -56,10 +56,17 @@ docker compose cp api:/tmp/blog-snapshot.db "${BACKUP_DIR}/blog-${STAMP}.db"
 docker compose exec -T api rm -f /tmp/blog-snapshot.db
 
 log "打包上传文件"
-docker compose exec -T api tar -czf /tmp/uploads.tgz \
-	-C "$(dirname "${UPLOADS_DIR}")" "$(basename "${UPLOADS_DIR}")"
-docker compose cp api:/tmp/uploads.tgz "${BACKUP_DIR}/uploads-${STAMP}.tar.gz"
-docker compose exec -T api rm -f /tmp/uploads.tgz
+# 一次都没上传过时这个目录还不存在，那是正常状态不是故障——
+# 但 tar 会因此报错退出，把整个备份判成失败。
+if docker compose exec -T api test -d "${UPLOADS_DIR}"; then
+	docker compose exec -T api rm -f /tmp/uploads.tgz
+	docker compose exec -T api tar -czf /tmp/uploads.tgz \
+		-C "$(dirname "${UPLOADS_DIR}")" "$(basename "${UPLOADS_DIR}")"
+	docker compose cp api:/tmp/uploads.tgz "${BACKUP_DIR}/uploads-${STAMP}.tar.gz"
+	docker compose exec -T api rm -f /tmp/uploads.tgz
+else
+	log "还没有上传过文件，跳过"
+fi
 
 log "清理 ${KEEP_DAYS} 天前的备份"
 find "${BACKUP_DIR}" -maxdepth 1 -type f \
