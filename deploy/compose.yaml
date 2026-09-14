@@ -1,0 +1,54 @@
+name: trustedinstaller
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      # 容器里必须监听所有网卡，否则只有容器自己能连上
+      HOST: 0.0.0.0
+      PORT: "8787"
+      DATABASE_PATH: /app/server/data/blog.db
+      UPLOADS_DIR: /app/server/data/uploads
+      # 留空表示 Cookie 只对当前主机有效；线上设成 .trustedinstaller.top
+      # 可以让主站登录后下载站后台免二次登录
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://main.trustedinstaller.top,https://downloads.trustedinstaller.top}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # 首次启动且库里没有管理员时用它建号；不给就随机生成并打到日志里
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-TrustedInstaller}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - data:/app/server/data
+    # 不映射端口：只有 web 能访问到它
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      MAIN_HOST: ${MAIN_HOST:-main.trustedinstaller.top}
+      DOWNLOADS_HOST: ${DOWNLOADS_HOST:-downloads.trustedinstaller.top}
+      # 本地或内网自测时设为 "tls internal"
+      MAIN_TLS: ${MAIN_TLS:-}
+      DOWNLOADS_TLS: ${DOWNLOADS_TLS:-}
+    volumes:
+      # 证书与 ACME 账号要持久化，否则每次重建都重新签发
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:
