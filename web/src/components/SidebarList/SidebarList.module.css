@@ -1,8 +1,6 @@
+/* 分类栏住在列表页的大卡片里，自己不再有背景与描边 */
 .panel {
-  padding: var(--space-5);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  min-width: 0;
 }
 
 .title {

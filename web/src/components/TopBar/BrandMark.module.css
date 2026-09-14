@@ -24,9 +24,9 @@
 .slash {
   display: inline-block;
   flex: none;
-  width: 0.13em;
-  height: 0.82em;
-  margin: 0 0.07em;
+  width: 0.085em;
+  height: 0.98em;
+  margin: 0 0.1em;
   background: currentColor;
-  transform: skewX(-17deg);
+  transform: skewX(-28deg);
 }

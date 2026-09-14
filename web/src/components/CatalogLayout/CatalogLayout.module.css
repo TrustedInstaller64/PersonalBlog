@@ -1,17 +1,25 @@
-.page {
+.stage {
+  flex: 1;
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-6) var(--space-10);
+  padding: var(--space-6);
+}
+
+.panel {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  gap: var(--space-5);
+  gap: var(--space-6);
   align-items: start;
+  padding: var(--space-6);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 .sidebar {
   position: sticky;
-  top: calc(var(--topbar-height) + var(--space-5));
+  top: calc(var(--topbar-height) + var(--space-6));
 }
 
 .main {
@@ -19,9 +27,14 @@
 }
 
 @media (max-width: 900px) {
-  .page {
+  .stage {
+    padding: var(--space-4);
+  }
+
+  .panel {
     grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-6) var(--space-4) var(--space-8);
+    gap: var(--space-5);
+    padding: var(--space-5);
   }
 
   .sidebar {

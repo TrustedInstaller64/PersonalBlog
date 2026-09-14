@@ -1,9 +1,18 @@
+.stage {
+  flex: 1;
+  display: flex;
+  padding: var(--space-4);
+}
+
+/* 首屏是一张带细边的白卡片，四周透出页面的浅灰底色 */
 .hero {
   position: relative;
   flex: 1;
   display: flex;
   overflow: hidden;
   background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
 }
 
 /* 方格纸底纹。两层渐变分别画竖线与横线，不用图片资源。 */
@@ -29,7 +38,7 @@
   flex: 1;
   max-width: var(--container);
   margin: 0 auto;
-  padding: var(--space-12) var(--space-6) var(--space-12);
+  padding: var(--space-12) var(--space-8);
   display: grid;
   grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
   align-items: center;
@@ -141,14 +150,13 @@
   align-items: center;
   color: var(--ink-strong);
   /* 展示字允许溢出，与设计稿一致 */
-  margin-right: calc(-1 * var(--space-12));
+  margin-right: calc(-1 * var(--space-8));
 }
 
 @media (max-width: 1080px) {
   .inner {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-10);
-    padding-bottom: var(--space-12);
   }
 
   .showcase {
@@ -158,6 +166,14 @@
 }
 
 @media (max-width: 720px) {
+  .stage {
+    padding: var(--space-2);
+  }
+
+  .inner {
+    padding: var(--space-8) var(--space-5);
+  }
+
   .hero {
     overflow: visible;
   }
