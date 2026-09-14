@@ -48,20 +48,40 @@ API 端点（`/api/session`）无论如何都是公开的，攻击者不需要�
 
 ## 备份
 
-数据库用 SQLite 的在线备份，不依赖命令行工具，也不用停服：
+`blog-backup.timer` 每天 03:30 跑一次 `deploy/backup.sh`，做三件事：导出数据库、
+打包上传目录、删掉两周前的旧份。备份落在 `/srv/trustedinstaller/backups`，
+**在 Docker 卷外面**——卷被误删或者手滑 `docker compose down -v` 之后，备份还在。
+
+手动跑一次看结果：
 
 ```bash
-docker compose exec api node -e "
-  const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync('/app/server/data/blog.db');
-  db.exec(\"VACUUM INTO '/app/server/data/backups/blog-\$(date +%F).db'\");
-  db.close();
-"
+sudo systemctl start blog-backup
+sudo journalctl -u blog-backup -n 30
 ```
 
-上传的文件在同一个卷里，用 `docker run --rm -v trustedinstaller_data:/data -v $PWD:/backup alpine tar czf /backup/uploads.tgz -C /data uploads` 打包带走。
+恢复数据库就是把它放回卷里：
 
-**库和上传文件要一起备份**，只备份其中一个，恢复出来的站点会有文章没配图，或者反过来。
+```bash
+cd /srv/trustedinstaller/deploy
+docker compose stop api
+docker compose run --rm -v /srv/trustedinstaller/backups:/backup \
+  api sh -c 'cp /backup/blog-2026-09-14.db "$DATABASE_PATH"'
+docker compose start api
+```
+
+上传目录同理，把 `uploads-*.tar.gz` 展开到 `/srv/trustedinstaller/backups` 挂进来的
+那个路径下即可。
+
+数据库用 `VACUUM INTO` 导出而不是拷贝文件：WAL 模式下直接拷贝可能拿到一个写了一半的
+事务，`VACUUM INTO` 走的是一次性一致快照。
+
+**库和上传文件要一起恢复**，只恢复其中一个，站点会有文章没配图，或者反过来。
+
+定时任务只写 journal，不会主动通知你。要确认它一直在正常跑：
+
+```bash
+systemctl list-timers blog-backup.timer
+```
 
 ## 排障
 
@@ -73,8 +93,9 @@ docker compose exec api node -e "
 **登录一直提示密码错误**：连续失败十次会锁定十五分钟，这是设计如此。
 等一会儿，或者重启容器没用——计数记在库里，重启不会清零。
 
-**磁盘满了**：先看 `docker system df`。构建缓存是大头，`docker builder prune` 可以清掉。
-容器日志已经在 `daemon.json` 里限了上限，不会无限增长。
+**磁盘满了**：先看 `docker system df`。构建缓存是大头，`blog-maintenance.timer` 每周日
+会自动清一次，想立刻清就 `sudo systemctl start blog-maintenance`。容器日志已经在
+`daemon.json` 里限了上限，不会无限增长。
 
 **下载速度慢**：服务器上行带宽是硬上限，与程序无关。大文件建议先自行压缩。
 

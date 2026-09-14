@@ -1,0 +1,10 @@
+[Unit]
+Description=清理 Docker 悬空镜像与陈旧构建缓存
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# 只清悬空镜像和陈旧缓存，正在用的镜像不会被碰
+ExecStart=/usr/bin/docker image prune -f
+ExecStart=/usr/bin/docker builder prune -f --filter until=168h

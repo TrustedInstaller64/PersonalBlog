@@ -1,0 +1,10 @@
+[Unit]
+Description=每周清理 Docker 垃圾
+
+[Timer]
+OnCalendar=Sun *-*-* 04:30
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

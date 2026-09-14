@@ -1,0 +1,11 @@
+[Unit]
+Description=每天备份博客数据
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=30min
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

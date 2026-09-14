@@ -16,6 +16,7 @@ set -euo pipefail
 DEPLOY_USER="${DEPLOY_USER:-trustedinstaller}"
 APP_DIR="/srv/trustedinstaller"
 PUBKEY_FILE="${1:-}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[33m%s\033[0m\n' "$*"; }
@@ -107,6 +108,16 @@ systemctl restart docker
 
 log "目录"
 install -d -m 755 -o "${DEPLOY_USER}" -g "${DEPLOY_USER}" "${APP_DIR}"
+# 备份放在卷外面，容器卷出什么事都不影响它
+install -d -m 755 -o "${DEPLOY_USER}" -g "${DEPLOY_USER}" "${APP_DIR}/backups"
+
+log "备份与清理定时任务"
+install -m 755 "${SCRIPT_DIR}/backup.sh" /usr/local/sbin/blog-backup
+install -m 644 "${SCRIPT_DIR}/systemd/"*.service /etc/systemd/system/
+install -m 644 "${SCRIPT_DIR}/systemd/"*.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now blog-backup.timer blog-maintenance.timer
+systemctl list-timers blog-backup.timer blog-maintenance.timer --no-pager
 
 log "内核参数"
 cat >/etc/sysctl.d/60-trustedinstaller.conf <<'EOF'

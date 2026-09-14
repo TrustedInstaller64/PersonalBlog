@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#
+# 博客数据备份。由 blog-backup.timer 每天调用，也可以手动跑：
+#
+#   sudo bash deploy/backup.sh
+#
+# 备份落在 ${APP_DIR}/backups，特意放在 Docker 卷外面——卷被误删、
+# 或者哪天手滑执行了 docker compose down -v，备份还在。
+#
+# 库用 SQLite 的 VACUUM INTO 导出而不是拷贝文件：WAL 模式下直接拷贝
+# 可能拿到一个写了一半的事务，VACUUM INTO 走的是官方备份接口，
+# 导出的一定是一致快照。
+
+set -euo pipefail
+
+APP_DIR="${APP_DIR:-/srv/trustedinstaller}"
+COMPOSE_DIR="${COMPOSE_DIR:-${APP_DIR}/deploy}"
+BACKUP_DIR="${BACKUP_DIR:-${APP_DIR}/backups}"
+KEEP_DAYS="${KEEP_DAYS:-14}"
+STAMP="$(date +%F)"
+
+log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
+die() { printf '[%s] 失败：%s\n' "$(date '+%F %T')" "$*" >&2; exit 1; }
+
+[[ -f "${COMPOSE_DIR}/compose.yaml" ]] || die "找不到 ${COMPOSE_DIR}/compose.yaml"
+command -v docker >/dev/null 2>&1 || die "没装 docker"
+
+install -d -m 755 "${BACKUP_DIR}"
+cd "${COMPOSE_DIR}"
+
+# 容器没起来就没什么可备份的。这不是故障，所以直接退出，
+# 不要在 journal 里留下一串看不懂的报错。
+docker compose ps --status running --services 2>/dev/null | grep -qx api \
+	|| die "api 容器没在运行，本次跳过"
+
+DATABASE_PATH="$(docker compose exec -T api printenv DATABASE_PATH | tr -d '\r')"
+UPLOADS_DIR="$(docker compose exec -T api printenv UPLOADS_DIR | tr -d '\r')"
+[[ -n "${DATABASE_PATH}" ]] || die "读不到容器里的 DATABASE_PATH"
+[[ -n "${UPLOADS_DIR}" ]] || die "读不到容器里的 UPLOADS_DIR"
+
+log "导出数据库"
+docker compose exec -T api node -e '
+  const { DatabaseSync } = require("node:sqlite");
+  const db = new DatabaseSync(process.env.DATABASE_PATH);
+  db.exec("PRAGMA busy_timeout = 10000");
+  db.exec("VACUUM INTO \"/tmp/blog-snapshot.db\"");
+  db.close();
+' || die "数据库导出失败"
+
+docker compose cp api:/tmp/blog-snapshot.db "${BACKUP_DIR}/blog-${STAMP}.db"
+docker compose exec -T api rm -f /tmp/blog-snapshot.db
+
+log "打包上传文件"
+docker compose exec -T api tar -czf /tmp/uploads.tgz \
+	-C "$(dirname "${UPLOADS_DIR}")" "$(basename "${UPLOADS_DIR}")"
+docker compose cp api:/tmp/uploads.tgz "${BACKUP_DIR}/uploads-${STAMP}.tar.gz"
+docker compose exec -T api rm -f /tmp/uploads.tgz
+
+log "清理 ${KEEP_DAYS} 天前的备份"
+find "${BACKUP_DIR}" -maxdepth 1 -type f \
+	\( -name 'blog-*.db' -o -name 'uploads-*.tar.gz' \) \
+	-mtime "+${KEEP_DAYS}" -print -delete
+
+# 盘满的时候备份会静默失败，等到真需要恢复才发现——定期看一眼剩余空间
+AVAIL_KB="$(df -Pk "${BACKUP_DIR}" | awk 'NR==2 {print $4}')"
+if ((AVAIL_KB < 1048576)); then
+	log "警告：${BACKUP_DIR} 所在分区只剩 $((AVAIL_KB / 1024)) MiB"
+fi
+
+log "完成，当前备份："
+ls -lh "${BACKUP_DIR}" | tail -n +2

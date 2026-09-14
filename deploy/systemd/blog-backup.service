@@ -1,0 +1,11 @@
+[Unit]
+Description=备份博客数据库与上传文件
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+Environment=APP_DIR=/srv/trustedinstaller
+ExecStart=/usr/local/sbin/blog-backup
+Nice=10
+IOSchedulingClass=idle
