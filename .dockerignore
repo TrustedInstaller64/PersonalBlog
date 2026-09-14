@@ -8,9 +8,10 @@ node_modules
 dist
 **/dist
 
-# 运行时数据不入镜像
-data
-**/data
+# 运行时数据不入镜像。这里必须写全路径：曾经写成 **/data，把
+# web/src/data 这个源码目录也一起排掉了，而本地 vite build 直接读文件
+# 系统，看不出任何异常，只有真正构建镜像时才炸。
+server/data
 *.db
 *.db-wal
 *.db-shm
