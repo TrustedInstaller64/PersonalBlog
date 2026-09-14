@@ -1,0 +1,27 @@
+node_modules/
+dist/
+*.log
+
+# macOS
+.DS_Store
+
+# 运行时数据：SQLite 库、上传文件、备份
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# 环境变量与凭据
+.env
+.env.*
+!.env.example
+
+# 私钥绝不入库
+*.pem
+id_rsa*
+id_ed25519*
+
+# 编辑器与构建缓存
+.vscode/
+.idea/
+*.tsbuildinfo
