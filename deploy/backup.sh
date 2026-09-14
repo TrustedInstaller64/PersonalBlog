@@ -39,13 +39,18 @@ UPLOADS_DIR="$(docker compose exec -T api printenv UPLOADS_DIR | tr -d '\r')"
 [[ -n "${UPLOADS_DIR}" ]] || die "读不到容器里的 UPLOADS_DIR"
 
 log "导出数据库"
-docker compose exec -T api node -e '
-  const { DatabaseSync } = require("node:sqlite");
-  const db = new DatabaseSync(process.env.DATABASE_PATH);
-  db.exec("PRAGMA busy_timeout = 10000");
-  db.exec("VACUUM INTO \"/tmp/blog-snapshot.db\"");
-  db.close();
-' || die "数据库导出失败"
+# 这段 JS 从 stdin 喂给 node，而不是用 -e 塞在命令行里。原因：SQL 里的路径
+# 必须用单引号（SQLite 把双引号当标识符），而命令行再套一层 shell 引号极易
+# 写错——写成双引号的话，VACUUM INTO 会把路径当列名，报一句没头没脑的
+# "SQL logic error"。走 stdin 就完全没有这层纠缠。
+docker compose exec -T api rm -f /tmp/blog-snapshot.db
+docker compose exec -T api node <<'JS' || die "数据库导出失败"
+const { DatabaseSync } = require("node:sqlite");
+const db = new DatabaseSync(process.env.DATABASE_PATH);
+db.exec("PRAGMA busy_timeout = 10000");
+db.exec("VACUUM INTO '/tmp/blog-snapshot.db'");
+db.close();
+JS
 
 docker compose cp api:/tmp/blog-snapshot.db "${BACKUP_DIR}/blog-${STAMP}.db"
 docker compose exec -T api rm -f /tmp/blog-snapshot.db
