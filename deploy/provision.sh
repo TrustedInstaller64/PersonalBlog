@@ -40,8 +40,11 @@ deb ${APT_MIRROR} ${CODENAME}-updates main contrib non-free non-free-firmware
 deb ${APT_SECURITY_MIRROR} ${CODENAME}-security main contrib non-free non-free-firmware
 EOF
 
-# 光盘源也可能被塞在 sources.list.d 里
-grep -rl '^deb cdrom:' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r rm -f
+# 光盘源也可能被塞在 sources.list.d 里。先判断再动手：grep 没匹配时退出码是 1，
+# 直接接进管道会被 pipefail 判成失败，把整个脚本带走。
+if grep -rqs '^deb cdrom:' /etc/apt/sources.list.d/ 2>/dev/null; then
+	grep -rl '^deb cdrom:' /etc/apt/sources.list.d/ | xargs rm -f
+fi
 
 apt-get update
 
