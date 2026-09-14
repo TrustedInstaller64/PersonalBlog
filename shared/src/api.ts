@@ -55,6 +55,78 @@ export interface ApiErrorBody {
 export type ArticlePage = Page<ArticleSummary>;
 export type ResourcePage = Page<ResourceSummary>;
 
+export type ArticleStatus = "draft" | "published";
+export type ResourceStatus = "draft" | "published";
+
+/** 后台看到的文章，比前台多出草稿与更新时间 */
+export interface AdminArticleSummary {
+  id: number;
+  slug: string;
+  title: string;
+  status: ArticleStatus;
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+export interface AdminArticleDetail extends AdminArticleSummary {
+  summary: string;
+  bodyMd: string;
+  coverPath: string | null;
+  categoryId: number | null;
+  tags: string[];
+}
+
+export interface ArticlePayload {
+  title: string;
+  /** 留空则从标题生成 */
+  slug?: string;
+  summary: string;
+  bodyMd: string;
+  coverPath: string | null;
+  categoryId: number | null;
+  status: ArticleStatus;
+  tags: string[];
+  publishedAt?: string | null;
+}
+
+export interface AdminResourceSummary {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  categoryId: number | null;
+  version: string | null;
+  fileName: string;
+  fileExt: string;
+  byteSize: number;
+  downloadCount: number;
+  status: ResourceStatus;
+  publishedAt: string | null;
+}
+
+export interface ResourcePayload {
+  title: string;
+  slug?: string;
+  description: string;
+  categoryId: number | null;
+  version: string | null;
+  fileName: string;
+}
+
+export interface AssetSummary {
+  id: number;
+  path: string;
+  mimeType: string;
+  byteSize: number;
+  createdAt: string;
+}
+
+export interface UploadedAsset {
+  path: string;
+  byteSize: number;
+  mimeType: string;
+}
+
 export interface ListQuery {
   category?: string;
   tag?: string;

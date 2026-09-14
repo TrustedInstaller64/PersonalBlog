@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { SessionProvider } from "./app/SessionContext.tsx";
 import { SiteProvider } from "./app/SiteContext.tsx";
 import { resolveSite } from "./sites/registry.ts";
 import "./styles/tokens.css";
@@ -20,7 +21,9 @@ if (container === null) {
 createRoot(container).render(
   <StrictMode>
     <SiteProvider site={site}>
-      <RouterProvider router={router} />
+      <SessionProvider>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </SiteProvider>
   </StrictMode>,
 );

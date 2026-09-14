@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 import { AppShell } from "../app/AppShell.tsx";
 import { NotFoundPage } from "../app/NotFoundPage.tsx";
 import { ArticlePage } from "../pages/article/ArticlePage.tsx";
@@ -23,6 +23,51 @@ const renderLabRoutes: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
+/**
+ * 后台自成一套布局，不套站点的顶栏与页脚；各页同样按需加载，
+ * 访客浏览前台时不会下载到一行后台代码。
+ */
+const adminRoutes: RouteObject[] = [
+  {
+    path: "/admin",
+    lazy: async () => {
+      const { AdminLayout } = await import("../pages/admin/AdminLayout.tsx");
+      return { Component: AdminLayout };
+    },
+    children: [
+      { index: true, element: <Navigate to="articles" replace /> },
+      {
+        path: "articles",
+        lazy: async () => {
+          const { ArticleListPage } = await import("../pages/admin/ArticleListPage.tsx");
+          return { Component: ArticleListPage };
+        },
+      },
+      {
+        path: "articles/new",
+        lazy: async () => {
+          const { ArticleEditorPage } = await import("../pages/admin/ArticleEditorPage.tsx");
+          return { Component: ArticleEditorPage };
+        },
+      },
+      {
+        path: "articles/:id",
+        lazy: async () => {
+          const { ArticleEditorPage } = await import("../pages/admin/ArticleEditorPage.tsx");
+          return { Component: ArticleEditorPage };
+        },
+      },
+      {
+        path: "resources",
+        lazy: async () => {
+          const { ResourceManagerPage } = await import("../pages/admin/ResourceManagerPage.tsx");
+          return { Component: ResourceManagerPage };
+        },
+      },
+    ],
+  },
+];
+
 export const MAIN_SITE: SiteDefinition = {
   id: "main",
   primaryHost: SITE_HOSTS.main.production,
@@ -32,15 +77,15 @@ export const MAIN_SITE: SiteDefinition = {
   searchPlaceholder: "搜索文章...",
   routes: [
     {
-      path: "/",
       element: <AppShell />,
       children: [
-        { index: true, element: <HomePage /> },
+        { path: "/", element: <HomePage /> },
         { path: "articles", element: <ArticlesPage /> },
         { path: "articles/:slug", element: <ArticlePage /> },
         ...renderLabRoutes,
         { path: "*", element: <NotFoundPage /> },
       ],
     },
+    ...adminRoutes,
   ],
 };

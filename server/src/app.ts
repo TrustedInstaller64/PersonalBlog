@@ -2,8 +2,13 @@ import Fastify, { type FastifyInstance } from "fastify";
 import type { ServerConfig } from "./config.ts";
 import type { SqliteConnection } from "./db/driver.ts";
 import { ApiError } from "./http/errors.ts";
+import { registerAdminArticleRoutes } from "./routes/adminArticles.ts";
+import { registerAdminAssetRoutes } from "./routes/adminAssets.ts";
+import { registerAdminResourceRoutes } from "./routes/adminResources.ts";
 import { registerArticleRoutes } from "./routes/articles.ts";
 import { registerResourceRoutes } from "./routes/resources.ts";
+import { registerSessionRoutes } from "./routes/session.ts";
+import { registerUploadRoutes } from "./routes/uploads.ts";
 
 export interface AppDeps {
   config: ServerConfig;
@@ -48,6 +53,12 @@ export function buildApp({ config, db }: AppDeps): FastifyInstance {
 
   registerArticleRoutes(app, { db });
   registerResourceRoutes(app, { db, config });
+
+  registerSessionRoutes(app, { db, config });
+  registerAdminArticleRoutes(app, { db, config });
+  registerAdminResourceRoutes(app, { db, config });
+  registerAdminAssetRoutes(app, { db, config });
+  registerUploadRoutes(app, { config });
 
   return app;
 }
