@@ -4,21 +4,15 @@ import styles from "./SidebarList.module.css";
 interface SidebarListProps {
   title: string;
   categories: Category[];
-  /** 「全部」那一项的数字 */
-  totalCount: number;
   /** null 表示当前选中「全部」 */
   activeSlug: string | null;
   onSelect: (slug: string | null) => void;
 }
 
 /** 文章页与下载页的分类栏结构一致，只是数据来源不同 */
-export function SidebarList({
-  title,
-  categories,
-  totalCount,
-  activeSlug,
-  onSelect,
-}: SidebarListProps) {
+export function SidebarList({ title, categories, activeSlug, onSelect }: SidebarListProps) {
+  // 各分类计数之和就是「全部」——一条内容只归属一个分类，不会重复计入
+  const totalCount = categories.reduce((total, item) => total + item.count, 0);
   return (
     <nav className={styles.panel} aria-label={title}>
       <h2 className={styles.title}>{title}</h2>

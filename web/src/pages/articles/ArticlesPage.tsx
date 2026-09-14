@@ -1,7 +1,6 @@
-import type { Category } from "@trustedinstaller/shared";
-import { useSearchParams } from "react-router";
 import { usePageTitle } from "../../app/usePageTitle.ts";
 import { CatalogLayout } from "../../components/CatalogLayout/CatalogLayout.tsx";
+import { useCatalogQuery } from "../../components/CatalogLayout/useCatalogQuery.ts";
 import { Pagination } from "../../components/Pagination/Pagination.tsx";
 import { SidebarList } from "../../components/SidebarList/SidebarList.tsx";
 import { StateHint } from "../../components/StateHint/StateHint.tsx";
@@ -13,10 +12,7 @@ import styles from "./ArticlesPage.module.css";
 export function ArticlesPage() {
   usePageTitle("文章");
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const category = searchParams.get("category");
-  const keyword = searchParams.get("q");
-  const page = readPage(searchParams);
+  const { category, keyword, page, selectCategory, goToPage, clearKeyword } = useCatalogQuery();
 
   const categories = useAsync(fetchArticleCategories, []);
   const articles = useAsync(
@@ -32,42 +28,12 @@ export function ArticlesPage() {
     [category, keyword, page],
   );
 
-  function selectCategory(slug: string | null) {
-    const next = new URLSearchParams(searchParams);
-    if (slug === null) {
-      next.delete("category");
-    } else {
-      next.set("category", slug);
-    }
-    // 换了分类还停在第 3 页会看到空白，回到第一页
-    next.delete("page");
-    setSearchParams(next);
-  }
-
-  function goToPage(target: number) {
-    const next = new URLSearchParams(searchParams);
-    if (target <= 1) {
-      next.delete("page");
-    } else {
-      next.set("page", String(target));
-    }
-    setSearchParams(next);
-  }
-
-  function clearKeyword() {
-    const next = new URLSearchParams(searchParams);
-    next.delete("q");
-    next.delete("page");
-    setSearchParams(next);
-  }
-
   return (
     <CatalogLayout
       sidebar={
         <SidebarList
           title="分类"
           categories={categories.data ?? []}
-          totalCount={sumCounts(categories.data)}
           activeSlug={category}
           onSelect={selectCategory}
         />
@@ -110,13 +76,4 @@ export function ArticlesPage() {
       )}
     </CatalogLayout>
   );
-}
-
-function readPage(params: URLSearchParams): number {
-  const parsed = Number.parseInt(params.get("page") ?? "1", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-}
-
-function sumCounts(categories: Category[] | null): number {
-  return categories === null ? 0 : categories.reduce((total, item) => total + item.count, 0);
 }
