@@ -1,5 +1,5 @@
-import { SITE_HOSTS } from "./hosts";
-import type { SiteId } from "./types";
+import { SITE_HOSTS } from "./hosts.ts";
+import type { SiteId } from "./types.ts";
 
 export const GITHUB_URL = "https://github.com/TrustedInstaller64";
 

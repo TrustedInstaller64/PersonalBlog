@@ -1,6 +1,6 @@
-import { DOWNLOADS_SITE } from "./downloads";
-import { MAIN_SITE } from "./main";
-import type { SiteDefinition } from "./types";
+import { DOWNLOADS_SITE } from "./downloads.tsx";
+import { MAIN_SITE } from "./main.tsx";
+import type { SiteDefinition } from "./types.ts";
 
 /** 站点清单。新增站点只需在这里加一条，并给出一条路由定义。 */
 export const SITES: readonly SiteDefinition[] = [MAIN_SITE, DOWNLOADS_SITE];

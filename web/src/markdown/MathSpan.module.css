@@ -1,0 +1,11 @@
+.inline {
+  display: inline-block;
+}
+
+/* 行间公式允许横向滚动，长公式在窄屏上不至于撑破版心 */
+.display {
+  display: block;
+  margin: var(--space-4) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

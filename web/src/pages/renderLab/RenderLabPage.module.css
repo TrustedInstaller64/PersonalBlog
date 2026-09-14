@@ -1,0 +1,6 @@
+.page {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--space-10) var(--space-6);
+}

@@ -2,8 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { SiteProvider } from "./app/SiteContext";
-import { resolveSite } from "./sites/registry";
+import { SiteProvider } from "./app/SiteContext.tsx";
+import { resolveSite } from "./sites/registry.ts";
 import "./styles/tokens.css";
 import "./styles/base.css";
 

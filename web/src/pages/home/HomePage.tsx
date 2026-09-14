@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { ScrollCue } from "../../components/ScrollCue/ScrollCue";
-import { BrandMark } from "../../components/TopBar/BrandMark";
-import { ExternalLinkIcon, GitHubIcon } from "../../components/icons";
-import { GITHUB_URL, crossSiteUrl } from "../../sites/nav";
+import { ScrollCue } from "../../components/ScrollCue/ScrollCue.tsx";
+import { BrandMark } from "../../components/TopBar/BrandMark.tsx";
+import { ExternalLinkIcon, GitHubIcon } from "../../components/icons.tsx";
+import { GITHUB_URL, crossSiteUrl } from "../../sites/nav.ts";
 import styles from "./HomePage.module.css";
 
 export function HomePage() {

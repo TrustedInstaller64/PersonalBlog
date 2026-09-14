@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MoonIcon, SunIcon } from "../icons";
+import { MoonIcon, SunIcon } from "../icons.tsx";
 import styles from "./ThemeToggle.module.css";
 
 const STORAGE_KEY = "theme";

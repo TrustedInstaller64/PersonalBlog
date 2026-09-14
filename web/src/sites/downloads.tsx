@@ -1,8 +1,8 @@
-import { AppShell } from "../app/AppShell";
-import { NotFoundPage } from "../app/NotFoundPage";
-import { DownloadsPage } from "../pages/downloads/DownloadsPage";
-import { SITE_HOSTS } from "./hosts";
-import type { SiteDefinition } from "./types";
+import { AppShell } from "../app/AppShell.tsx";
+import { NotFoundPage } from "../app/NotFoundPage.tsx";
+import { DownloadsPage } from "../pages/downloads/DownloadsPage.tsx";
+import { SITE_HOSTS } from "./hosts.ts";
+import type { SiteDefinition } from "./types.ts";
 
 /**
  * 下载站是独立域名，根路径直接渲染资源列表，不做任何跳转。

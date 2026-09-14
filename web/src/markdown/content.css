@@ -1,0 +1,263 @@
+/*
+ * 正文样式。
+ *
+ * 这是全站唯一一处非 CSS Modules 的样式表：Markdown 与 LaTeX 环境产出的
+ * 类名（lst、ln、lc、tac、bl、hljs-*）来自数据，无法参与哈希命名。
+ * 所有规则因此统一收在 .prose 作用域下，不会漏到页面其他部分。
+ */
+
+.prose {
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: var(--leading-loose);
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: var(--space-5);
+}
+
+/* ---------------------------------- 标题 --------------------------------- */
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-top: var(--space-8);
+  color: var(--ink-strong);
+  letter-spacing: var(--tracking-tight);
+}
+
+.prose h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.prose h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.prose h4 {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------------------------------- 链接 --------------------------------- */
+
+.prose a {
+  color: var(--ink-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--ink-strong);
+}
+
+/* ---------------------------------- 列表 --------------------------------- */
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: var(--space-1);
+}
+
+.prose li::marker {
+  color: var(--ink-faint);
+}
+
+/* -------------------------------- 引用与分割 ------------------------------ */
+
+.prose blockquote {
+  padding-left: var(--space-5);
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-muted);
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------------------------------- 代码 --------------------------------- */
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+}
+
+.prose pre {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  line-height: var(--leading-normal);
+}
+
+.prose pre code {
+  font-size: var(--text-sm);
+}
+
+/* -------------------------------- 代码高亮 -------------------------------- */
+
+.prose .hljs-comment,
+.prose .hljs-quote {
+  color: light-dark(#a0a1a7, #5c6370);
+  font-style: italic;
+}
+
+.prose .hljs-keyword,
+.prose .hljs-selector-tag,
+.prose .hljs-literal,
+.prose .hljs-doctag {
+  color: light-dark(#a626a4, #c678dd);
+}
+
+.prose .hljs-string,
+.prose .hljs-regexp,
+.prose .hljs-addition {
+  color: light-dark(#50a14f, #98c379);
+}
+
+.prose .hljs-number,
+.prose .hljs-symbol,
+.prose .hljs-bullet {
+  color: light-dark(#986801, #d19a66);
+}
+
+.prose .hljs-title,
+.prose .hljs-title.function_,
+.prose .hljs-section {
+  color: light-dark(#4078f2, #61afef);
+}
+
+.prose .hljs-attr,
+.prose .hljs-attribute,
+.prose .hljs-variable,
+.prose .hljs-template-variable {
+  color: light-dark(#986801, #d19a66);
+}
+
+.prose .hljs-built_in,
+.prose .hljs-type,
+.prose .hljs-class .hljs-title {
+  color: light-dark(#c18401, #e5c07b);
+}
+
+.prose .hljs-name,
+.prose .hljs-selector-id,
+.prose .hljs-selector-class {
+  color: light-dark(#e45649, #e06c75);
+}
+
+.prose .hljs-meta {
+  color: light-dark(#a0a1a7, #7f848e);
+}
+
+.prose .hljs-deletion {
+  color: light-dark(#e45649, #e06c75);
+}
+
+.prose .hljs-emphasis {
+  font-style: italic;
+}
+
+.prose .hljs-strong {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------------------------------- 表格 --------------------------------- */
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.prose th {
+  background: var(--paper-sunken);
+  font-weight: var(--weight-semibold);
+}
+
+/* ------------------------------ LaTeX 环境产出 ---------------------------- */
+
+/* enumerate：序号与内容分两栏，长内容换行时不会顶到序号下面 */
+.prose .lst {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose .lst > li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.prose .ln {
+  flex: none;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.prose .lc {
+  flex: 1;
+  min-width: 0;
+}
+
+.prose .lc > * + * {
+  margin-top: var(--space-3);
+}
+
+/* center 环境 */
+.prose .tac {
+  text-align: center;
+}
+
+/* 连续下划线表示的填空 */
+.prose .bl {
+  display: inline-block;
+  min-width: 3rem;
+  margin: 0 var(--space-1);
+  border-bottom: 1px solid var(--ink-muted);
+  vertical-align: baseline;
+}
+
+/* \source{} 的出处标记 */
+.prose .source {
+  color: var(--ink-muted);
+}
+
+/* -------------------------------- KaTeX --------------------------------- */
+
+.prose .katex {
+  font-size: 1.05em;
+}
+
+.prose .math-error {
+  color: var(--danger);
+  font-size: var(--text-sm);
+}

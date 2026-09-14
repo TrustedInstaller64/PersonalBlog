@@ -1,11 +1,11 @@
 import { Link } from "react-router";
-import { useSite } from "../../app/SiteContext";
-import { GITHUB_URL } from "../../sites/nav";
-import { GitHubIcon } from "../icons";
-import { BrandMark } from "./BrandMark";
-import { NavLinks } from "./NavLinks";
-import { SearchField } from "./SearchField";
-import { ThemeToggle } from "./ThemeToggle";
+import { useSite } from "../../app/SiteContext.tsx";
+import { GITHUB_URL } from "../../sites/nav.ts";
+import { GitHubIcon } from "../icons.tsx";
+import { BrandMark } from "./BrandMark.tsx";
+import { NavLinks } from "./NavLinks.tsx";
+import { SearchField } from "./SearchField.tsx";
+import { ThemeToggle } from "./ThemeToggle.tsx";
 import styles from "./TopBar.module.css";
 
 export function TopBar() {

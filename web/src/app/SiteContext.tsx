@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { SiteDefinition } from "../sites/types";
+import type { SiteDefinition } from "../sites/types.ts";
 
 const SiteContext = createContext<SiteDefinition | null>(null);
 

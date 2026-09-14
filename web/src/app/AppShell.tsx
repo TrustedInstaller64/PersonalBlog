@@ -1,6 +1,6 @@
 import { Outlet } from "react-router";
-import { Footer } from "../components/Footer/Footer";
-import { TopBar } from "../components/TopBar/TopBar";
+import { Footer } from "../components/Footer/Footer.tsx";
+import { TopBar } from "../components/TopBar/TopBar.tsx";
 import styles from "./AppShell.module.css";
 
 /** 顶栏 + 内容区 + 页脚的框架，两个站点共用 */

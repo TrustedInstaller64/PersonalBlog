@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useSite } from "../../app/SiteContext";
-import { SearchIcon } from "../icons";
+import { useSite } from "../../app/SiteContext.tsx";
+import { SearchIcon } from "../icons.tsx";
 import styles from "./SearchField.module.css";
 
 export function SearchField() {

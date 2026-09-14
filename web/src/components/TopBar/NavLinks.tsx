@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router";
-import { useSite } from "../../app/SiteContext";
-import { PRIMARY_NAV, crossSiteUrl } from "../../sites/nav";
+import { useSite } from "../../app/SiteContext.tsx";
+import { PRIMARY_NAV, crossSiteUrl } from "../../sites/nav.ts";
 import styles from "./NavLinks.module.css";
 
 export function NavLinks() {
