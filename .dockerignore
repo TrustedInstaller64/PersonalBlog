@@ -1,0 +1,29 @@
+# 构建上下文只需要源码与清单文件。少了这一层，node_modules 会被整个
+# 拷进 daemon，构建慢得离谱，而且会覆盖镜像里刚装好的依赖。
+
+node_modules
+**/node_modules
+
+# 本地构建产物由镜像内重新生成，带过来只会造成混淆
+dist
+**/dist
+
+# 运行时数据不入镜像
+data
+**/data
+*.db
+*.db-wal
+*.db-shm
+
+.git
+.gitignore
+*.log
+
+# 部署配置单独 COPY，不需要整份文档
+docs
+deploy/.env
+
+.DS_Store
+.vscode
+.idea
+*.tsbuildinfo
