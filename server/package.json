@@ -1,0 +1,19 @@
+{
+  "name": "@trustedinstaller/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts",
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@trustedinstaller/shared": "*",
+    "fastify": "^5.12.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

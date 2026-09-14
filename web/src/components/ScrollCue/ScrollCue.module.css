@@ -1,0 +1,36 @@
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-8);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  width: 1.5rem;
+  height: 2.5rem;
+  padding-top: 0.45rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.wheel {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--ink-faint);
+  animation: drift 1.9s var(--ease-out) infinite;
+}
+
+@keyframes drift {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}

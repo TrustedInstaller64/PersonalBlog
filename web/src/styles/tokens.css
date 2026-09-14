@@ -1,0 +1,98 @@
+/*
+ * 设计令牌。组件样式一律引用这里的变量，不写字面色值，
+ * 深浅两套配色因此收敛在同一个文件里。
+ *
+ * 颜色用 light-dark() 表达，跟随 color-scheme 求值：系统偏好决定默认值，
+ * 手动切换只要改写 color-scheme，不必复制一整块变量定义。
+ */
+:root {
+  color-scheme: light dark;
+
+  /* 墨色：文字灰阶 */
+  --ink-strong: light-dark(#000000, #f5f5f7);
+  --ink: light-dark(#1d1d1f, #e8e8ed);
+  --ink-muted: light-dark(#6e6e73, #98989d);
+  --ink-faint: light-dark(#a1a1a6, #6e6e73);
+
+  /* 面：页面、卡片与悬停态 */
+  --paper: light-dark(#ffffff, #0d0d0d);
+  --paper-sunken: light-dark(#f5f5f7, #000000);
+  --paper-hover: light-dark(#ececee, #1c1c1e);
+
+  /* 线：描边与分隔 */
+  --line: light-dark(#e5e5e7, #2c2c2e);
+  --line-strong: light-dark(#d2d2d7, #3a3a3c);
+  --grid-line: light-dark(#dce9f7, #16202b);
+
+  /* 反白：主按钮与当前页标记 */
+  --accent: light-dark(#000000, #f5f5f7);
+  --accent-contrast: light-dark(#ffffff, #0d0d0d);
+  --focus-ring: light-dark(#0071e3, #0a84ff);
+
+  --shadow-card: 0 1px 2px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.45));
+  --shadow-pop: 0 8px 30px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.55));
+
+  /* 字体：不引外部 webfont，直接用系统栈 */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC",
+    "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  /* 字阶 */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --text-hero: clamp(2.25rem, 4.4vw, 3.75rem);
+  --text-display: clamp(3.5rem, 10vw, 10rem);
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  --leading-tight: 1.15;
+  --leading-normal: 1.6;
+  --leading-loose: 1.9;
+  --tracking-wide: 0.22em;
+  --tracking-tight: -0.02em;
+
+  /* 间距，4px 基数 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4rem;
+  --space-12: 6rem;
+
+  /* 形态 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* 动效 */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* 布局 */
+  --container: 1200px;
+  --sidebar-width: 12.5rem;
+  --grid-cell: 40px;
+  --topbar-height: 4rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

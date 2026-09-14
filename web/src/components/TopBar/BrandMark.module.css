@@ -1,0 +1,32 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  letter-spacing: var(--tracking-tight);
+}
+
+.compact {
+  font-size: 1.0625rem;
+  font-weight: var(--weight-bold);
+}
+
+.display {
+  font-size: var(--text-display);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+/*
+ * 斜杠两端各留一点空隙，让它读起来是把两个词分开的标记。
+ * 用 em 而非 px，字号在顶栏与展示字之间切换时自动跟随。
+ */
+.slash {
+  display: inline-block;
+  flex: none;
+  width: 0.13em;
+  height: 0.82em;
+  margin: 0 0.07em;
+  background: currentColor;
+  transform: skewX(-17deg);
+}

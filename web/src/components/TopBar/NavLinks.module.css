@@ -1,0 +1,48 @@
+.nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--ink-strong);
+}
+
+/* 下划线用伪元素，避免高亮与否改变元素高度导致导航抖动 */
+.active {
+  color: var(--ink-strong);
+  font-weight: var(--weight-semibold);
+}
+
+.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.35rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink-strong);
+}
+
+@media (max-width: 720px) {
+  .list {
+    gap: var(--space-4);
+  }
+}

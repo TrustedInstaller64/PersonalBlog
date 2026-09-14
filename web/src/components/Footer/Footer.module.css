@@ -1,0 +1,11 @@
+.footer {
+  padding: var(--space-6) var(--space-5);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.copy {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}

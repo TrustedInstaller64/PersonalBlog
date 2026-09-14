@@ -1,0 +1,168 @@
+.hero {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* 方格纸底纹。两层渐变分别画竖线与横线，不用图片资源。 */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--grid-line) 0 1px,
+      transparent 1px var(--grid-cell)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--grid-line) 0 1px,
+      transparent 1px var(--grid-cell)
+    );
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  flex: 1;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-12);
+  display: grid;
+  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.kicker {
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  color: var(--ink-muted);
+}
+
+.headline {
+  font-size: var(--text-hero);
+  font-weight: var(--weight-black);
+  color: var(--ink-strong);
+}
+
+.tagline {
+  font-size: var(--text-lg);
+  color: var(--ink-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  transition:
+    background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+.primaryAction {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.primaryAction:hover {
+  opacity: 0.86;
+}
+
+.secondaryAction {
+  border: 1px solid var(--line-strong);
+  color: var(--ink-strong);
+}
+
+.secondaryAction:hover {
+  background: var(--paper-hover);
+}
+
+.rule {
+  width: 100%;
+  max-width: 20rem;
+  margin: var(--space-5) 0 var(--space-2);
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+.account {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-strong);
+}
+
+.accountIcon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.accountName {
+  font-size: var(--text-base);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.accountArrow {
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-muted);
+}
+
+.account:hover .accountName {
+  opacity: 0.7;
+}
+
+.showcase {
+  display: flex;
+  align-items: center;
+  color: var(--ink-strong);
+  /* 展示字允许溢出，与设计稿一致 */
+  margin-right: calc(-1 * var(--space-12));
+}
+
+@media (max-width: 1080px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+    padding-bottom: var(--space-12);
+  }
+
+  .showcase {
+    margin-right: 0;
+    font-size: 0.75em;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    overflow: visible;
+  }
+
+  .showcase {
+    display: none;
+  }
+}
