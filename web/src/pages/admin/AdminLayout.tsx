@@ -3,6 +3,7 @@ import { useSession } from "../../app/SessionContext.tsx";
 import { usePageTitle } from "../../app/usePageTitle.ts";
 import { StateHint } from "../../components/StateHint/StateHint.tsx";
 import { LoginPage } from "./LoginPage.tsx";
+import { adminPaths } from "./paths.ts";
 import styles from "./AdminLayout.module.css";
 
 /**
@@ -25,8 +26,8 @@ export function AdminLayout() {
     <div className={styles.layout}>
       <header className={styles.bar}>
         <nav className={styles.tabs}>
-          <AdminTab to="/admin/articles" label="文章" />
-          <AdminTab to="/admin/resources" label="资源" />
+          <AdminTab to={adminPaths.articles} label="文章" />
+          <AdminTab to={adminPaths.resources} label="资源" />
         </nav>
         <div className={styles.account}>
           <span className={styles.username}>{session.username}</span>

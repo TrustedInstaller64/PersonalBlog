@@ -5,6 +5,7 @@ import { StateHint } from "../../components/StateHint/StateHint.tsx";
 import { createArticle, fetchAdminArticle, updateArticle, uploadImage } from "../../data/adminApi.ts";
 import { fetchArticleCategories } from "../../data/articleApi.ts";
 import { LazyMarkdownView } from "../../markdown/lazyMarkdownView.ts";
+import { adminPaths } from "./paths.ts";
 import styles from "./ArticleEditorPage.module.css";
 
 interface Draft {
@@ -123,7 +124,7 @@ export function ArticleEditorPage() {
 
       if (articleId === null) {
         // 新建成功后转到编辑地址，再点保存就是更新而不是又建一篇
-        navigate(`/admin/articles/${saved.id}`, { replace: true });
+        navigate(adminPaths.article(saved.id), { replace: true });
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "保存失败");

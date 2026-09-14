@@ -4,6 +4,7 @@ import { NotFoundPage } from "../app/NotFoundPage.tsx";
 import { StateHint } from "../components/StateHint/StateHint.tsx";
 import { ArticlePage } from "../pages/article/ArticlePage.tsx";
 import { ArticlesPage } from "../pages/articles/ArticlesPage.tsx";
+import { ADMIN_BASE } from "../pages/admin/paths.ts";
 import { HomePage } from "../pages/home/HomePage.tsx";
 import { SITE_HOSTS } from "./hosts.ts";
 import type { SiteDefinition } from "./types.ts";
@@ -36,7 +37,7 @@ const renderLabRoutes: RouteObject[] = import.meta.env.DEV
  */
 const adminRoutes: RouteObject[] = [
   {
-    path: "/admin",
+    path: ADMIN_BASE,
     HydrateFallback: Loading,
     lazy: async () => {
       const { AdminLayout } = await import("../pages/admin/AdminLayout.tsx");

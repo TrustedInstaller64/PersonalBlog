@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { StateHint } from "../../components/StateHint/StateHint.tsx";
 import { deleteArticle, fetchAdminArticles } from "../../data/adminApi.ts";
 import { formatDate } from "../../utils/format.ts";
+import { adminPaths } from "./paths.ts";
 import styles from "./ArticleListPage.module.css";
 
 export function ArticleListPage() {
@@ -55,7 +56,7 @@ export function ArticleListPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.heading}>文章</h1>
-        <Link className={styles.primary} to="/admin/articles/new">
+        <Link className={styles.primary} to={adminPaths.newArticle}>
           新建文章
         </Link>
       </header>
@@ -72,7 +73,7 @@ export function ArticleListPage() {
                 {article.status === "published" ? "已发布" : "草稿"}
               </span>
 
-              <Link className={styles.title} to={`/admin/articles/${article.id}`}>
+              <Link className={styles.title} to={adminPaths.article(article.id)}>
                 {article.title}
               </Link>
 

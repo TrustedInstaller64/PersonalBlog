@@ -36,6 +36,16 @@ docker compose exec api node src/scripts/set-password.ts
 
 改完该账号的所有登录状态立即失效。
 
+## 后台地址
+
+管理后台在 `/Servicemanager`，前缀定义在 `web/src/pages/admin/paths.ts`，
+改一处就能整体挪走。
+
+把地址写得不显眼只是减少被扫描到的概率，**不是防护本身**。真正的防线是
+登录限流：同一 IP 十五分钟内失败十次即锁定，计数记在库里，重启进程不会清零。
+API 端点（`/api/session`）无论如何都是公开的，攻击者不需要知道后台页面地址
+也能尝试登录，所以别把地址当成安全边界。
+
 ## 备份
 
 数据库用 SQLite 的在线备份，不依赖命令行工具，也不用停服：
