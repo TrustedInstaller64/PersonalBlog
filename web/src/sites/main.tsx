@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 import { AppShell } from "../app/AppShell.tsx";
 import { NotFoundPage } from "../app/NotFoundPage.tsx";
+import { ArticlePage } from "../pages/article/ArticlePage.tsx";
 import { ArticlesPage } from "../pages/articles/ArticlesPage.tsx";
 import { HomePage } from "../pages/home/HomePage.tsx";
 import { SITE_HOSTS } from "./hosts.ts";
@@ -36,6 +37,7 @@ export const MAIN_SITE: SiteDefinition = {
       children: [
         { index: true, element: <HomePage /> },
         { path: "articles", element: <ArticlesPage /> },
+        { path: "articles/:slug", element: <ArticlePage /> },
         ...renderLabRoutes,
         { path: "*", element: <NotFoundPage /> },
       ],

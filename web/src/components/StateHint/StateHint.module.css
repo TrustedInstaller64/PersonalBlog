@@ -1,0 +1,10 @@
+.hint {
+  padding: var(--space-10) var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.hint[data-kind="error"] {
+  color: var(--danger);
+}
