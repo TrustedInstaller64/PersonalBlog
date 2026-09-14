@@ -1,11 +1,17 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AppShell } from "../app/AppShell.tsx";
 import { NotFoundPage } from "../app/NotFoundPage.tsx";
+import { StateHint } from "../components/StateHint/StateHint.tsx";
 import { ArticlePage } from "../pages/article/ArticlePage.tsx";
 import { ArticlesPage } from "../pages/articles/ArticlesPage.tsx";
 import { HomePage } from "../pages/home/HomePage.tsx";
 import { SITE_HOSTS } from "./hosts.ts";
 import type { SiteDefinition } from "./types.ts";
+
+/** 直接落在懒加载路由上时先给个提示，免得空白一瞬 */
+function Loading() {
+  return <StateHint kind="loading" />;
+}
 
 /**
  * 排版自检页只在开发环境挂上，并且按需加载——正文渲染器连同 KaTeX
@@ -15,6 +21,7 @@ const renderLabRoutes: RouteObject[] = import.meta.env.DEV
   ? [
       {
         path: "render-lab",
+        HydrateFallback: Loading,
         lazy: async () => {
           const { RenderLabPage } = await import("../pages/renderLab/RenderLabPage.tsx");
           return { Component: RenderLabPage };
@@ -30,6 +37,7 @@ const renderLabRoutes: RouteObject[] = import.meta.env.DEV
 const adminRoutes: RouteObject[] = [
   {
     path: "/admin",
+    HydrateFallback: Loading,
     lazy: async () => {
       const { AdminLayout } = await import("../pages/admin/AdminLayout.tsx");
       return { Component: AdminLayout };
