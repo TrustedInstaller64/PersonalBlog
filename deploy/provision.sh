@@ -94,17 +94,27 @@ fi
 usermod -aG docker "${DEPLOY_USER}"
 
 # 不加日志上限的话，容器日志会把盘写满——这是自建服务器最常见的
-# "跑了三个月突然挂掉"的原因
-cat >/etc/docker/daemon.json <<'EOF'
+# "跑了三个月突然挂掉"的原因。
+#
+# 镜像加速走镜像站而不是代理：代理不是常开的，挂上去之后哪天代理停了，
+# 镜像跟着拉不下来，而故障现场看上去和网络无关。服务器在境外就把
+# REGISTRY_MIRROR 设成空串。
+REGISTRY_MIRROR="${REGISTRY_MIRROR:-https://docker.m.daocloud.io}"
+MIRRORS_JSON=""
+[[ -n "${REGISTRY_MIRROR}" ]] && MIRRORS_JSON=",
+  \"registry-mirrors\": [\"${REGISTRY_MIRROR}\"]"
+
+cat >/etc/docker/daemon.json <<EOF
 {
   "log-driver": "json-file",
   "log-opts": {
     "max-size": "10m",
     "max-file": "3"
-  }
+  }${MIRRORS_JSON}
 }
 EOF
 systemctl restart docker
+docker info >/dev/null || { echo "docker 起不来，检查 /etc/docker/daemon.json" >&2; exit 1; }
 
 log "目录"
 install -d -m 755 -o "${DEPLOY_USER}" -g "${DEPLOY_USER}" "${APP_DIR}"
