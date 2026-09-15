@@ -28,10 +28,12 @@ command -v docker >/dev/null 2>&1 || die "没装 docker"
 install -d -m 755 "${BACKUP_DIR}"
 cd "${COMPOSE_DIR}"
 
-# 容器没起来就没什么可备份的。这不是故障，所以直接退出，
-# 不要在 journal 里留下一串看不懂的报错。
-docker compose ps --status running --services 2>/dev/null | grep -qx api \
-	|| die "api 容器没在运行，本次跳过"
+# 容器没起来就没东西可备份。主动停服是常见操作，所以正常退出而不是报错——
+# 否则每次停服都亮一次红灯，久了就会习惯性忽略，真正出问题那次也看不见。
+if ! docker compose ps --status running --services 2>/dev/null | grep -qx api; then
+	log "api 容器没在运行，本次跳过"
+	exit 0
+fi
 
 DATABASE_PATH="$(docker compose exec -T api printenv DATABASE_PATH | tr -d '\r')"
 UPLOADS_DIR="$(docker compose exec -T api printenv UPLOADS_DIR | tr -d '\r')"
