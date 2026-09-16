@@ -22,8 +22,23 @@ export function ensureHoneypotSchema(db: SqliteConnection): void {
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
     )
   `);
+
+  // 与主库同名同构，好让 auth/rateLimit.ts 那套原样复用。诱饵也得在连错
+  // 十次后回 429——少了这一步，掐表或者写个脚本一测就知道是假的。
+  // 两边各记各的：撞蜜罐不再连带锁掉真接口，这是拆分付出的代价。
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS login_attempt (
+      id           INTEGER PRIMARY KEY,
+      ip           TEXT NOT NULL,
+      username     TEXT,
+      attempted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+      succeeded    INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+
   db.exec("CREATE INDEX IF NOT EXISTS honeypot_attempt_time_idx ON honeypot_attempt (created_at)");
   db.exec("CREATE INDEX IF NOT EXISTS honeypot_attempt_ip_idx ON honeypot_attempt (ip, created_at)");
+  db.exec("CREATE INDEX IF NOT EXISTS login_attempt_ip_idx ON login_attempt (ip, attempted_at)");
 }
 
 export interface HoneypotHit {
