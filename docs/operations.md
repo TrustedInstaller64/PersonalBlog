@@ -61,29 +61,40 @@ API 端点（`/api/session`）无论如何都是公开的，攻击者不需要�
 
 ## 蜜罐
 
-`/admin` 是诱饵。那个登录页与真后台的登录页**是同一个组件**，指向的接口
-`POST /api/admin/session` 只记录来访者，永远不会放行。真后台在
+`/admin` 是诱饵。那个登录页与真后台的登录页**是同一个 React 组件**，指向的
+接口 `POST /api/admin/session` 只记录来访者，永远不会放行。真后台在
 `/Servicemanager`，两者互不相干。
+
+**它跑在独立容器里**（`compose.yaml` 的 `honeypot`），与 `api` 共用镜像、只换
+入口（`node src/honeypot.ts`）。共用镜像是刻意的：Fastify 版本、错误格式、
+超时行为天然一致，诱饵不会因为哪边改了代码而露出破绽。分开跑则是为了：
+
+- **资源**：每次命中都要跑一次完整 scrypt（约 32MB 内存、约 50ms CPU），跟真
+  接口同进程的话，几十个并发就能把站点拖垮。它还带 1 核 / 384MB 上限，被灌爆
+  时只波及自己。
+- **隔离**：它用自己卷里的库，没有任何路径能读到文章、会话或管理员密码。
+- **可摘除**：`docker compose stop honeypot`，主站毫发无伤。
 
 看谁撞上来了：
 
 ```bash
-docker compose exec api node src/scripts/honeypot.ts   # 最近 30 条
-docker compose logs api | grep 蜜罐                     # 实时
+docker compose exec honeypot node src/scripts/honeypot.ts   # 最近 30 条
+docker compose logs honeypot | grep 蜜罐                     # 实时
 ```
 
-命中存在 `honeypot_attempt` 表。接口每次写入会顺手删掉 90 天前的旧记录，
-不需要额外维护。
+注意是在 **honeypot** 容器里跑，不是 api——记录在蜜罐自己的库里。写入时会顺手
+删掉 90 天前的旧记录，不需要额外维护。
 
-几件刻意为之的事：
+几件刻意为之、改的时候容易踩的事：
 
-- **失败响应与真接口逐项对齐**：状态码、错误码、文案、scrypt 开销、那 250ms
-  固定延迟、以及连错十次后的 429。实测三者耗时差在 20ms 内——差任何一项，
-  掐表就能认出是假的。
-- **撞蜜罐会连带锁掉真接口**。两边共用 `login_attempt` 表，拿蜜罐撞库的人
-  等于把自己的 IP 送进真后台的锁定名单。
-- **密码记的是原文**，那正是蜜罐的价值所在。但要清楚它们多半来自别处泄露的
-  库、属于毫不相干的人：看完即止，不要导出留存。
+- **`/api/admin/*` 在 Caddyfile 里必须排在 `/api/*` 前面**。`handle` 块按书写
+  顺序匹配，宽的那条在上面会把诱饵吃掉——而且表面上一切正常，只是蜜罐静默失效。
+- **失败响应与真接口逐项对齐**：状态码、错误码、文案、scrypt 开销、250ms 固定
+  延迟、连错十次后的 429。两边共用 `http/errorHandler.ts` 与 `http/timing.ts`，
+  不各写一份，免得哪天只改了一边。
+- **代价**：两边不再共用 `login_attempt` 表，所以撞蜜罐不会连带锁掉真接口。
+- **密码记的是原文**，那正是蜜罐的价值所在。但它们多半来自别处泄露的库、属于
+  毫不相干的人：看完即止，不要导出留存。
 - **生产不发布 sourcemap**（见 `web/vite.config.ts`）。带着 map 就等于把可读
   源码挂在网上，而源码里明写着 `/admin` 是诱饵。
 

@@ -51,14 +51,19 @@ COPY tsconfig.base.json ./
 COPY shared ./shared
 COPY server ./server
 
-# 库与上传文件都落在这里，compose 把它挂成命名卷，容器重建不丢
+# 两个数据目录各自挂成命名卷，容器重建不丢。
+#
+# /app/honeypot/data 是给蜜罐进程用的：它跟站点主库分属不同的卷，
+# 那个进程因此没有任何路径能读到文章、会话或管理员密码——
+# 镜像共用，卷不共用。
 RUN useradd --system --uid 10001 --create-home app \
-    && mkdir -p /app/server/data \
-    && chown -R app:app /app/server/data
+    && mkdir -p /app/server/data /app/honeypot/data \
+    && chown -R app:app /app/server/data /app/honeypot/data
 
 WORKDIR /app/server
 EXPOSE 8787
 
 USER app
 
+# 蜜罐容器会用 command 覆盖成 node src/honeypot.ts
 CMD ["node", "src/main.ts"]

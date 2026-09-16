@@ -3,6 +3,29 @@ import type { SqliteConnection } from "../db/driver.ts";
 /** 命中记录保留多久。再久也只是占地方，而且这些是别人的密码 */
 const RETENTION_DAYS = 90;
 
+/**
+ * 蜜罐库只有这一张表，用不上迁移框架——建表语句写在这里，启动时执行，幂等。
+ *
+ * 这张表刻意留在蜜罐自己的库里：那个进程因此没有任何路径能读到文章、
+ * 会话或管理员密码。
+ */
+export function ensureHoneypotSchema(db: SqliteConnection): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS honeypot_attempt (
+      id         INTEGER PRIMARY KEY,
+      ip         TEXT NOT NULL,
+      username   TEXT,
+      password   TEXT,
+      user_agent TEXT,
+      referer    TEXT,
+      path       TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    )
+  `);
+  db.exec("CREATE INDEX IF NOT EXISTS honeypot_attempt_time_idx ON honeypot_attempt (created_at)");
+  db.exec("CREATE INDEX IF NOT EXISTS honeypot_attempt_ip_idx ON honeypot_attempt (ip, created_at)");
+}
+
 export interface HoneypotHit {
   ip: string;
   username: string;

@@ -14,6 +14,13 @@
 	@entry path / /index.html
 	header @entry Cache-Control "no-store"
 
+	# 诱饵先拦。/admin 那个登录页提交到这里，接口只记录、永远不放行。
+	# 必须排在 /api/* 前面：handle 块按书写顺序匹配，宽的那条在上面会把
+	# 这条吃掉，蜜罐就静默失效了——而且表面上一切正常。
+	handle /api/admin/* {
+		reverse_proxy honeypot:8080
+	}
+
 	handle /api/* {
 		reverse_proxy api:8787
 	}
