@@ -2,22 +2,35 @@
 
 ## 部署
 
-首次上机：
+全新机器上，把项目目录带过去，一条命令：
 
 ```bash
-sudo bash deploy/provision.sh ~/public_key.pub   # 系统初始化，幂等
-cd deploy
-cp .env.example .env && vi .env                  # 改域名、端口、管理员
-docker compose up -d
-docker compose logs api | grep 管理员密码         # 没设 ADMIN_PASSWORD 时看这里
+sudo MAIN_HOST=主站域名 DOWNLOADS_HOST=下载站域名 bash deploy/bootstrap.sh
 ```
+
+不传域名时脚本会生成 `.env` 后**停下来**提示你填，改完再跑一次即可。
+它会依次完成项目归位、系统初始化、构建启动，最后跑一遍就绪检查并列出
+还需要人工处理的事。每一步都幂等，可以反复执行。
+
+四个脚本职责不重叠：
+
+| 脚本 | 管什么 |
+|---|---|
+| `deploy/bootstrap.sh` | 编排，全新机器的第一条命令 |
+| `deploy/provision.sh` | 机器，系统层面的初始化，每台一次 |
+| `deploy/deploy.sh` | 代码，构建与启动 |
+| `deploy/backup.sh` | 数据，每天由定时器调用 |
 
 之后更新：
 
 ```bash
+cd /srv/trustedinstaller
 git pull
-docker compose up -d --build
+sudo bash deploy/deploy.sh
 ```
+
+`deploy.sh` 里构建与启动是分开的两步：**构建失败时旧容器照常运行**，站点
+不会因为一次坏提交而中断，修好再跑一次即可。
 
 前端产物在 web 镜像里，后端代码在 api 镜像里，两者都会重建；
 数据在 `data` 命名卷里，不受影响。
