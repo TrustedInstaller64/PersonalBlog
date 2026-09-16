@@ -40,8 +40,9 @@ HOST="${HOST:-localhost}"
 # 证书可能是自签的（内网测试机），所以 -k；https 连不上再退回 http，
 # 免得一套脚本只认其中一种部署形态
 probe() {
-	curl -fsSk --max-time 5 --resolve "${HOST}:443:127.0.0.1" "https://${HOST}/api/articles" >/dev/null 2>&1 && return 0
-	curl -fsS --max-time 5 --resolve "${HOST}:80:127.0.0.1" "http://${HOST}/api/articles" >/dev/null 2>&1 && return 0
+	local path="$1"
+	curl -fsSk --max-time 5 --resolve "${HOST}:443:127.0.0.1" "https://${HOST}${path}" >/dev/null 2>&1 && return 0
+	curl -fsS --max-time 5 --resolve "${HOST}:80:127.0.0.1" "http://${HOST}${path}" >/dev/null 2>&1 && return 0
 	return 1
 }
 
@@ -53,7 +54,7 @@ docker compose up -d
 
 log "等待接口就绪（最多 ${WAIT_SECONDS} 秒）"
 deadline=$((SECONDS + WAIT_SECONDS))
-until probe; do
+until probe /api/articles; do
 	if ((SECONDS >= deadline)); then
 		echo
 		docker compose logs --tail 30 api
@@ -61,6 +62,16 @@ until probe; do
 	fi
 	sleep 2
 done
+
+# 蜜罐单独探一次：它挂了不会影响主站，所以上面的探活发现不了，
+# 而 /admin 会静默变成 502——那是诱饵，不能让它露馅。
+#
+# 用 GET 而不是 POST：诱饵的 GET 不写记录，探活因此不会污染命中日志，
+# 也不会把部署机的 IP 送进锁定名单。
+if ! probe /api/admin/session; then
+	docker compose logs --tail 20 honeypot
+	die "蜜罐没起来，/admin 会返回 502"
+fi
 
 log "完成"
 docker compose ps --format "table {{.Service}}\t{{.Status}}"
