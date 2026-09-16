@@ -1,32 +1,22 @@
 .brand {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  letter-spacing: var(--tracking-tight);
+  display: block;
+  color: inherit;
 }
 
+/* 顶栏：高度定死，宽度按轮廓的固有比例自己算 */
 .compact {
-  font-size: 1.0625rem;
-  font-weight: var(--weight-bold);
-}
-
-.display {
-  font-size: var(--text-display);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.045em;
-  line-height: 1;
+  height: 1.2rem;
+  width: auto;
 }
 
 /*
- * 斜杠两端各留一点空隙，让它读起来是把两个词分开的标记。
- * 用 em 而非 px，字号在顶栏与展示字之间切换时自动跟随。
+ * 展示字按容器宽度等比缩放。
+ *
+ * 原先是用字号控制大小的，字号由 clamp() 算出来，宽了就溢出；而父级
+ * .hero 又是 overflow: hidden，于是溢出变成了裁切，把末尾的 r 切掉。
+ * SVG 有固有宽高比，写 width 就能保证永远贴合可用宽度。
  */
-.slash {
-  display: inline-block;
-  flex: none;
-  width: 0.085em;
-  height: 0.98em;
-  margin: 0 0.1em;
-  background: currentColor;
-  transform: skewX(-28deg);
+.display {
+  width: 100%;
+  height: auto;
 }

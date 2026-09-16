@@ -145,23 +145,21 @@
   opacity: 0.7;
 }
 
+/*
+ * 展示字自己按轮廓比例缩放到列宽，这里只管位置。
+ * 曾经给它加过负右边距想做“出血”，但 .hero 是 overflow: hidden，
+ * 出血只会被裁掉——末尾的 r 就是这么丢的。
+ */
 .showcase {
   display: flex;
   align-items: center;
   color: var(--ink-strong);
-  /* 展示字允许溢出，与设计稿一致 */
-  margin-right: calc(-1 * var(--space-8));
 }
 
 @media (max-width: 1080px) {
   .inner {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-10);
-  }
-
-  .showcase {
-    margin-right: 0;
-    font-size: 0.75em;
   }
 }
 
