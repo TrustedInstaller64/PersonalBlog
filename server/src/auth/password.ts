@@ -52,6 +52,22 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return derived.length === expected.length && timingSafeEqual(derived, expected);
 }
 
+/**
+ * 空跑一次完整的 scrypt 校验，结果必为假。
+ *
+ * 用途是抹平时序：用户不存在时若直接短路掉校验，那条分支会比"密码错误"
+ * 快上一大截，响应时间本身就泄露了账号存不存在。蜜罐接口同样要用它，
+ * 否则诱饵和真接口的耗时对不上，一测就露馅。
+ *
+ * 空跑用的哈希在首次调用时现生成，密码是随机的，没人能拿它登进来。
+ */
+let dummyHash: Promise<string> | null = null;
+
+export async function burnPasswordTime(password: string): Promise<void> {
+  dummyHash ??= hashPassword(randomBytes(32).toString("hex"));
+  await verifyPassword(password, await dummyHash);
+}
+
 function derive(
   password: string,
   salt: Buffer,

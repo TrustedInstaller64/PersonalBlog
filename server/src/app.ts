@@ -6,6 +6,7 @@ import { registerAdminArticleRoutes } from "./routes/adminArticles.ts";
 import { registerAdminAssetRoutes } from "./routes/adminAssets.ts";
 import { registerAdminResourceRoutes } from "./routes/adminResources.ts";
 import { registerArticleRoutes } from "./routes/articles.ts";
+import { registerHoneypotRoutes } from "./routes/honeypot.ts";
 import { registerResourceRoutes } from "./routes/resources.ts";
 import { registerSessionRoutes } from "./routes/session.ts";
 import { registerUploadRoutes } from "./routes/uploads.ts";
@@ -55,6 +56,8 @@ export function buildApp({ config, db }: AppDeps): FastifyInstance {
   registerResourceRoutes(app, { db, config });
 
   registerSessionRoutes(app, { db, config });
+  // 诱饵，不是后台的一部分：它挂在 /admin 下，与真后台的 /Servicemanager 无关
+  registerHoneypotRoutes(app, { db });
   registerAdminArticleRoutes(app, { db, config });
   registerAdminResourceRoutes(app, { db, config });
   registerAdminAssetRoutes(app, { db, config });

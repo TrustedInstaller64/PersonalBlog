@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    sourcemap: true,
+    // 生产不发布 sourcemap。Caddy 把构建产物整个静态发出去，带着 map 就等于
+    // 把可读源码挂在网上——而「/admin 是诱饵」这件事，源码里写得很清楚。
+    sourcemap: mode !== "production",
   },
 }));

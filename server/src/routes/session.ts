@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { readSession, requireAuth, requireCsrf } from "../auth/guard.ts";
-import { verifyPassword } from "../auth/password.ts";
+import { burnPasswordTime, verifyPassword } from "../auth/password.ts";
 import { checkLockout, pruneAttempts, recordAttempt } from "../auth/rateLimit.ts";
 import {
   SESSION_COOKIE,
@@ -13,6 +13,7 @@ import type { ServerConfig } from "../config.ts";
 import type { SqliteConnection } from "../db/driver.ts";
 import { parseCookies, serializeCookie } from "../http/cookies.ts";
 import { ApiError, badRequest } from "../http/errors.ts";
+import { FAILURE_DELAY_MS, delay } from "../http/timing.ts";
 import { createSession, deleteExpired, deleteSession } from "../repo/sessions.ts";
 import { findUserByName, touchLastLogin } from "../repo/users.ts";
 
@@ -20,9 +21,6 @@ export interface SessionRouteDeps {
   db: SqliteConnection;
   config: ServerConfig;
 }
-
-/** 登录失败一律等这么久再回，压平"用户名是否存在"的时间差 */
-const FAILURE_DELAY_MS = 250;
 
 export function registerSessionRoutes(app: FastifyInstance, { db, config }: SessionRouteDeps): void {
   app.post("/api/session", async (request, reply) => {
@@ -43,6 +41,11 @@ export function registerSessionRoutes(app: FastifyInstance, { db, config }: Sess
     }
 
     const user = findUserByName(db, username);
+    if (user === undefined) {
+      // 账号不存在时也付出同等的 scrypt 开销，否则这条分支快一大截，
+      // 响应时间本身就告诉对方"这个用户名没注册"
+      await burnPasswordTime(password);
+    }
     const passed = user !== undefined && (await verifyPassword(password, user.password_hash));
 
     recordAttempt(db, ip, username, passed, now);
@@ -97,11 +100,5 @@ function sessionCookie(value: string, config: ServerConfig, maxAgeSeconds: numbe
     secure: config.cookieSecure,
     httpOnly: true,
     sameSite: "Lax",
-  });
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
   });
 }

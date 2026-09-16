@@ -59,6 +59,34 @@ docker compose exec api node src/scripts/set-password.ts
 API 端点（`/api/session`）无论如何都是公开的，攻击者不需要知道后台页面地址
 也能尝试登录，所以别把地址当成安全边界。
 
+## 蜜罐
+
+`/admin` 是诱饵。那个登录页与真后台的登录页**是同一个组件**，指向的接口
+`POST /api/admin/session` 只记录来访者，永远不会放行。真后台在
+`/Servicemanager`，两者互不相干。
+
+看谁撞上来了：
+
+```bash
+docker compose exec api node src/scripts/honeypot.ts   # 最近 30 条
+docker compose logs api | grep 蜜罐                     # 实时
+```
+
+命中存在 `honeypot_attempt` 表。接口每次写入会顺手删掉 90 天前的旧记录，
+不需要额外维护。
+
+几件刻意为之的事：
+
+- **失败响应与真接口逐项对齐**：状态码、错误码、文案、scrypt 开销、那 250ms
+  固定延迟、以及连错十次后的 429。实测三者耗时差在 20ms 内——差任何一项，
+  掐表就能认出是假的。
+- **撞蜜罐会连带锁掉真接口**。两边共用 `login_attempt` 表，拿蜜罐撞库的人
+  等于把自己的 IP 送进真后台的锁定名单。
+- **密码记的是原文**，那正是蜜罐的价值所在。但要清楚它们多半来自别处泄露的
+  库、属于毫不相干的人：看完即止，不要导出留存。
+- **生产不发布 sourcemap**（见 `web/vite.config.ts`）。带着 map 就等于把可读
+  源码挂在网上，而源码里明写着 `/admin` 是诱饵。
+
 ## 备份
 
 `blog-backup.timer` 每天 03:30 跑一次 `deploy/backup.sh`，做三件事：导出数据库、

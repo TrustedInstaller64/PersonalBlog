@@ -77,6 +77,23 @@ const adminRoutes: RouteObject[] = [
   },
 ];
 
+/**
+ * /admin 是诱饵，不是后台。真后台在 ADMIN_BASE 下，两者互不相干。
+ *
+ * 页面上与真登录页完全一致，区别只在提交去的接口——那个接口只记录来访者，
+ * 永远不放行。放在主站路由里，它才会对随便翻目录的人可见。
+ */
+const decoyRoutes: RouteObject[] = [
+  {
+    path: "admin",
+    HydrateFallback: Loading,
+    lazy: async () => {
+      const { DecoyLoginPage } = await import("../pages/honeypot/DecoyLoginPage.tsx");
+      return { Component: DecoyLoginPage };
+    },
+  },
+];
+
 export const MAIN_SITE: SiteDefinition = {
   id: "main",
   primaryHost: SITE_HOSTS.main.production,
@@ -96,5 +113,6 @@ export const MAIN_SITE: SiteDefinition = {
       ],
     },
     ...adminRoutes,
+    ...decoyRoutes,
   ],
 };
