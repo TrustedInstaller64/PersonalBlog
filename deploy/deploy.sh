@@ -25,12 +25,17 @@ command -v docker >/dev/null 2>&1 || die "没装 docker，先跑 provision.sh"
 
 cd "${COMPOSE_DIR}"
 
-# 从 .env 取站点域名，自检要用。set -a 让读进来的变量自动导出。
-set -a
-# shellcheck disable=SC1091
-. ./.env
-set +a
-HOST="${MAIN_HOST:-localhost}"
+# 从 .env 里取站点域名，自检要用。
+#
+# 刻意不用 source：.env 是给 docker compose 读的格式，值里可以带空格
+# （MAIN_TLS=tls internal），用 shell 去 source 会把它当成命令执行。
+# 顺带也避免了执行 .env 里的任意内容。
+env_value() {
+	sed -n "s/^$1=//p" .env | tail -n 1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
+}
+HOST="$(env_value MAIN_HOST)"
+HOST="${HOST%% *}"
+HOST="${HOST:-localhost}"
 
 # 证书可能是自签的（内网测试机），所以 -k；https 连不上再退回 http，
 # 免得一套脚本只认其中一种部署形态
