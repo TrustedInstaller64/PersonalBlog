@@ -1,27 +1,12 @@
-.brand {
-  display: block;
-  color: inherit;
-}
-
 /*
- * 顶栏：高度定死，宽度按轮廓的固有比例自己算。
+ * 高度定死，宽度按轮廓的固有比例自己算。
  *
  * 1.8rem 是从设计稿量出来的——那边字标高 31px（1536 画布），折算过来约 29px。
  * 先前写成 1.2rem 只有 19px，斜杠的切口在那个高度下不到一个像素，糊成一团。
  */
-.compact {
+.brand {
+  display: block;
   height: 1.8rem;
   width: auto;
-}
-
-/*
- * 展示字按容器宽度等比缩放。
- *
- * 原先是用字号控制大小的，字号由 clamp() 算出来，宽了就溢出；而父级
- * .hero 又是 overflow: hidden，于是溢出变成了裁切，把末尾的 r 切掉。
- * SVG 有固有宽高比，写 width 就能保证永远贴合可用宽度。
- */
-.display {
-  width: 100%;
-  height: auto;
+  color: inherit;
 }

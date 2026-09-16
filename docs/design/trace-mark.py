@@ -12,6 +12,11 @@
 输出目录里会同时生成一张对比图（上=描摹结果，下=设计稿原样），据此判断
 THRESHOLD 是否合适——160~180 之间最接近设计稿的笔画粗细。
 
+描完要更新两处，它们必须是同一份轮廓：
+
+    web/src/components/TopBar/brandMark.ts   页面内联用（把路径贴进数组）
+    web/public/brand-mark.svg                独立文件，也作为 /brand-mark.svg 对外提供
+
 做法是沿像素边界走一圈：对每个前景像素，凡某一侧邻居是背景，就沿那条边
 加一段有向边，保证前进方向左侧恒为背景。这样外轮廓与内孔（e、a、d 的封闭
 空间）方向相反，用 fill-rule=evenodd 就能正确镂空。之后用 Douglas-Peucker

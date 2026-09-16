@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { ScrollCue } from "../../components/ScrollCue/ScrollCue.tsx";
-import { BrandMark } from "../../components/TopBar/BrandMark.tsx";
 import { ExternalLinkIcon, GitHubIcon } from "../../components/icons.tsx";
 import { GITHUB_URL, crossSiteUrl } from "../../sites/nav.ts";
 import styles from "./HomePage.module.css";
@@ -14,7 +13,7 @@ export function HomePage() {
         <div className={styles.inner}>
           <div className={styles.intro}>
             <p className={styles.kicker}>探索 · 分享 · 创造</p>
-            <h1 className={styles.headline}>欢迎来到 TrustedInstaller</h1>
+            <h1 className={styles.headline}>欢迎来到 TrustedInstaller&apos;s Personal Blog</h1>
             <p className={styles.tagline}>记录技术，分享灵感，构建未来。</p>
 
             <div className={styles.actions}>
@@ -38,11 +37,6 @@ export function HomePage() {
               <span className={styles.accountName}>TrustedInstaller64</span>
               <ExternalLinkIcon className={styles.accountArrow} />
             </a>
-          </div>
-
-          {/* 展示字超出右边界是设计稿的效果，故整体 aria-hidden */}
-          <div className={styles.showcase} aria-hidden="true">
-            <BrandMark size="display" />
           </div>
         </div>
 
