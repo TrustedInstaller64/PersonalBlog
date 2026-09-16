@@ -7,8 +7,11 @@ dist/
 # 打包传输时给每个文件配的 AppleDouble 元数据，不是项目内容
 ._*
 
-# 运行时数据：SQLite 库、上传文件、备份
-data/
+# 运行时数据：SQLite 库、上传文件、备份。
+#
+# 必须写全 server/data。写成 data/ 会连 web/src/data 这个源码目录一起排掉，
+# 而症状极隐蔽：本地一切正常（文件就在磁盘上），只有别人克隆下来才构建失败。
+server/data/
 *.db
 *.db-wal
 *.db-shm
