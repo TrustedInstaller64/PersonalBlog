@@ -25,6 +25,8 @@ docs
 deploy/.env
 
 .DS_Store
+# macOS 打包传输时给每个文件配的 AppleDouble 元数据，不该进构建上下文
+._*
 .vscode
 .idea
 *.tsbuildinfo

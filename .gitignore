@@ -4,6 +4,8 @@ dist/
 
 # macOS
 .DS_Store
+# 打包传输时给每个文件配的 AppleDouble 元数据，不是项目内容
+._*
 
 # 运行时数据：SQLite 库、上传文件、备份
 data/

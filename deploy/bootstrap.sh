@@ -34,9 +34,13 @@ die() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 if [[ "${PROJECT_DIR}" != "${APP_DIR}" ]]; then
 	log "项目移到 ${APP_DIR}"
 	install -d -m 755 "${APP_DIR}"
+	# 排除项里最要紧的是 .env：脚本靠「.env 不存在」判断该不该生成配置，
+	# 若把本地那份带过去，这一步会静默跳过，开发配置直接变成生产配置。
+	# 运行时数据同理——容器用的是 Docker 命名卷，宿主机这份带过去只会造成混淆。
 	tar -C "${PROJECT_DIR}" \
 		--exclude='.git' --exclude='node_modules' --exclude='dist' \
-		--exclude='.DS_Store' -cf - . | tar -C "${APP_DIR}" -xf -
+		--exclude='server/data' --exclude='backups' --exclude='.env' \
+		--exclude='._*' --exclude='.DS_Store' -cf - . | tar -C "${APP_DIR}" -xf -
 	exec bash "${APP_DIR}/deploy/bootstrap.sh" "$@"
 fi
 
