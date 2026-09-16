@@ -93,9 +93,10 @@ printf '容器:     '
 docker compose --project-directory "${SCRIPT_DIR}" ps --status running --services 2>/dev/null | tr '\n' ' '
 echo
 
+# 用 is-active 而不是 list-timers：后者的表头和 "N timers listed." 尾巴
+# 都得额外过滤，is-active 直接给状态
 printf '定时器:   '
-systemctl list-timers blog-backup.timer blog-maintenance.timer --no-pager 2>/dev/null |
-	awk 'NR>1 && NF {printf "%s ", $NF}'
+systemctl is-active blog-backup.timer blog-maintenance.timer 2>/dev/null | tr '\n' ' '
 echo
 
 printf 'SSH 密码认证: '
