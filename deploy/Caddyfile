@@ -14,6 +14,10 @@
 	@entry path / /index.html
 	header @entry Cache-Control "no-store"
 
+	# public/ 下的文件没有内容指纹，缓存给短一点，免得改了发不出去
+	@unhashed path /theme.js /brand-mark.svg
+	header @unhashed Cache-Control "public, max-age=3600"
+
 	# 诱饵先拦。/admin 那个登录页提交到这里，接口只记录、永远不放行。
 	# 必须排在 /api/* 前面：handle 块按书写顺序匹配，宽的那条在上面会把
 	# 这条吃掉，蜜罐就静默失效了——而且表面上一切正常。
@@ -37,6 +41,19 @@
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+		# 逐条写清楚为什么是这些值，免得日后有人"顺手收紧"把站点弄坏：
+		#
+		#   style-src 必须留 'unsafe-inline' —— KaTeX 靠内联 style 属性做公式排版，
+		#     去掉它公式直接坏掉。而这一点**光看响应头验不出来**，得真打开一篇
+		#     含公式的文章看。
+		#   img-src 的 data: 给内联 SVG 用。
+		#   script-src 可以保持严格的 'self'：主题脚本已挪到 /theme.js，
+		#     原因见 web/public/theme.js 的说明。
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 	}
 }
 

@@ -30,15 +30,29 @@ export function ensureHoneypotSchema(db: SqliteConnection): void {
     CREATE TABLE IF NOT EXISTS login_attempt (
       id           INTEGER PRIMARY KEY,
       ip           TEXT NOT NULL,
+      ip_prefix    TEXT,
       username     TEXT,
       attempted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
       succeeded    INTEGER NOT NULL DEFAULT 0
     )
   `);
 
+  // 上面是 CREATE IF NOT EXISTS，对已存在的库不会补新列。蜜罐库不走迁移框架，
+  // 所以这里手动补一次；新装的库建表时已经带上，会跳过。
+  if (!hasColumn(db, "login_attempt", "ip_prefix")) {
+    db.exec("ALTER TABLE login_attempt ADD COLUMN ip_prefix TEXT");
+  }
+
   db.exec("CREATE INDEX IF NOT EXISTS honeypot_attempt_time_idx ON honeypot_attempt (created_at)");
   db.exec("CREATE INDEX IF NOT EXISTS honeypot_attempt_ip_idx ON honeypot_attempt (ip, created_at)");
-  db.exec("CREATE INDEX IF NOT EXISTS login_attempt_ip_idx ON login_attempt (ip, attempted_at)");
+  db.exec(
+    "CREATE INDEX IF NOT EXISTS login_attempt_prefix_idx ON login_attempt (ip_prefix, attempted_at)",
+  );
+}
+
+function hasColumn(db: SqliteConnection, table: string, column: string): boolean {
+  const rows = db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>();
+  return rows.some((row) => row.name === column);
 }
 
 export interface HoneypotHit {
