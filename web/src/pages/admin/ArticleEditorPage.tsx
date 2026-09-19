@@ -119,8 +119,18 @@ export function ArticleEditorPage() {
           ? await createArticle(payload)
           : await updateArticle(articleId, payload);
 
+      // 发布即收工，回列表。留在编辑页会让人不确定到底发出去没有——
+      // 列表里那篇带着「已发布」标记就是回执。
+      //
+      // replace 而不是 push：发布后按返回键不该退回到那张已经提交过的表单。
+      if (status === "published") {
+        navigate(adminPaths.articles, { replace: true });
+        return;
+      }
+
+      // 存草稿是「还没写完」，留在原地，只给个提示
       setDraft((previous) => ({ ...previous, slug: saved.slug, status }));
-      setNotice(status === "published" ? "已发布，前台立即可见。" : "已存为草稿。");
+      setNotice("已存为草稿。");
 
       if (articleId === null) {
         // 新建成功后转到编辑地址，再点保存就是更新而不是又建一篇
