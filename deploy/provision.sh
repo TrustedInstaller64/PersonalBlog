@@ -89,7 +89,11 @@ install -d -m 755 /etc/ssh/sshd_config.d
 cat >/etc/ssh/sshd_config.d/10-hardening.conf <<'EOF'
 # root 照常登录，但只认密钥。真正的攻击面是密码认证而不是 root 这个身份，
 # 互联网上每天都在爆破 root 密码，而密钥没法被爆破。
-PermitRootLogin yes
+#
+# 用 prohibit-password 而不是 yes：即使日后有人为了别的账号把
+# PasswordAuthentication 打开，root 也不会被连带暴露。这两条各管一段，
+# 不该互相依赖。
+PermitRootLogin prohibit-password
 PubkeyAuthentication yes
 PasswordAuthentication no
 KbdInteractiveAuthentication no
