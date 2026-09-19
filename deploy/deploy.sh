@@ -73,5 +73,18 @@ if ! probe /api/admin/session; then
 	die "蜜罐没起来，/admin 会返回 502"
 fi
 
+# 诱饵的 Caddy 规则必须用精确路径。真实后台的 API 也在 /api/admin/ 下面，
+# 一旦写成前缀匹配，它们会被整块转给蜜罐，后台里点任何东西都报「接口不存在」。
+#
+# 这种情况从响应上分辨不出来——两个容器对同一个路径返回的 404 一字不差，
+# 所以只能查请求落在了哪个容器。这个回归真发生过一次，探活当时是绿的。
+log "校验诱饵路由没有吃掉后台接口"
+curl -sk -o /dev/null --max-time 5 --resolve "${HOST}:443:127.0.0.1" \
+	"https://${HOST}/api/admin/articles" 2>/dev/null || true
+if docker compose logs --since 20s honeypot 2>/dev/null | grep -q "api/admin/articles"; then
+	die "后台接口被诱饵路由吃掉了：Caddyfile 里 @decoy 那条要写成精确路径"
+fi
+echo "  后台接口路由正常"
+
 log "完成"
 docker compose ps --format "table {{.Service}}\t{{.Status}}"

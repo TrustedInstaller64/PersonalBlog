@@ -18,10 +18,15 @@
 	@unhashed path /theme.js /brand-mark.svg
 	header @unhashed Cache-Control "public, max-age=3600"
 
-	# 诱饵先拦。/admin 那个登录页提交到这里，接口只记录、永远不放行。
-	# 必须排在 /api/* 前面：handle 块按书写顺序匹配，宽的那条在上面会把
-	# 这条吃掉，蜜罐就静默失效了——而且表面上一切正常。
-	handle /api/admin/* {
+	# 诱饵。/admin 那个登录页提交到这里，接口只记录、永远不放行。
+	#
+	# 这里**必须用精确路径**，不能写成 /api/admin/* —— 真实后台的 API
+	# （articles、resources、assets）也在 /api/admin/ 下面，前缀匹配会把
+	# 它们整块转给蜜罐，后台除了登录什么都干不了。这个回归真发生过一次：
+	# 表现是后台里点任何东西都提示「接口不存在」，而探活一路绿灯，
+	# 因为探的分别是公开接口和诱饵接口，都不是真实后台 API。
+	@decoy path /api/admin/session
+	handle @decoy {
 		reverse_proxy honeypot:8080
 	}
 
